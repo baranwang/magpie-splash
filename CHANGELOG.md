@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Add a settings panel on the Splash provider page and in Settings → Plugins to switch between managed and external mode and edit options with validation.
 - Show the resident model, active requests, release countdown and installed model count on the provider card; external mode shows whether the service is reachable.

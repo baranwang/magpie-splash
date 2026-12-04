@@ -1,6 +1,6 @@
 {
   "name": "magpie-splash",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Use locally installed Splash models in Magpie, started on demand and released when idle.",
   "type": "module",
   "main": "./index.mjs",
