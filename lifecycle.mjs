@@ -37,6 +37,14 @@ export class Splash {
     this.apiKey = options.apiKey || (this.external ? 'local' : randomBytes(24).toString('hex'));
     this.active = 0;
     this.closed = false;
+    this.idleAt = undefined;
+  }
+
+  get state() {
+    if (this.external) return 'external';
+    if (this.closed) return 'closed';
+    if (this.starting) return 'starting';
+    return this.child ? 'running' : 'stopped';
   }
 
   async ensure() {
@@ -88,6 +96,7 @@ export class Splash {
 
   async stop() {
     clearTimeout(this.timer);
+    this.idleAt = undefined;
     if (this.stopping) return this.stopping;
     const child = this.child;
     if (!child) return;
@@ -99,8 +108,10 @@ export class Splash {
 
   release() {
     this.active--;
-    if (!this.active && !this.external && !this.closed) {
-      this.timer = setTimeout(() => { void this.stop(); }, this.options.idleMs ?? 300000);
+    if (!this.active && !this.external && !this.closed && this.child) {
+      const idleMs = this.options.idleMs ?? 300000;
+      this.idleAt = Date.now() + idleMs;
+      this.timer = setTimeout(() => { void this.stop(); }, idleMs);
       this.timer.unref?.();
     }
     this.options.onRelease?.();
@@ -109,6 +120,7 @@ export class Splash {
   async request(path, init = {}) {
     this.active++;
     clearTimeout(this.timer);
+    this.idleAt = undefined;
     const controller = new AbortController();
     const signal = init.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal;
     let done = false;

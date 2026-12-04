@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add a settings panel on the Splash provider page and in Settings → Plugins to switch between managed and external mode and edit options with validation.
+- Show the resident model, active requests, release countdown and installed model count on the provider card; external mode shows whether the service is reachable.
+- Add "Release model" and "Rescan models" card actions on Magpie versions that support them.
+- Skip the disk scan for requests to an already running model; rescan only before starting a process or for unknown models, and share concurrent scans.
+- Treat `null` and empty option values as unset.
+- Localize plugin strings to English or Chinese from the system locale.
+- Add Magpie display name, bilingual summary and package description.
 - Raise the default context window to 262144 tokens (256K), capped by each installed model's declared window; explicit context options still take precedence.
 
 ## 0.1.0
