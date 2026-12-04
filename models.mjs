@@ -2,6 +2,24 @@ import { Splash } from './lifecycle.mjs';
 
 export class ModelRunner {
   constructor(options) { this.options = options; this.queue = []; this.runtime = undefined; this.switching = false; }
+  isRunning(id) {
+    return this.runtime?.options.model === id && ['starting', 'running'].includes(this.runtime.state);
+  }
+  status() {
+    const runtime = this.runtime;
+    const state = runtime && runtime.state !== 'closed' ? runtime.state : 'stopped';
+    return {
+      model: state === 'stopped' ? undefined : runtime.options.model,
+      state,
+      active: runtime?.active ?? 0,
+      queued: this.queue.length,
+      idleAt: state === 'running' ? runtime.idleAt : undefined,
+    };
+  }
+  // Stops the resident process now; in-flight streams end with an error and queued requests restart it.
+  async release() {
+    await this.runtime?.stop();
+  }
   request(model, path, init) {
     return new Promise((resolve, reject) => {
       const item = { model, path, init, resolve, reject };
