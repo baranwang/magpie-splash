@@ -48,6 +48,10 @@ export default async function SplashPlugin(input, rawOptions = {}) {
     return scanning ??= scan().finally(() => { scanning = undefined; });
   }
 
+  function findModel(id) {
+    return catalog.get(id) ?? [...catalog.values()].find(model => model.former?.includes(id));
+  }
+
   async function probe(apiKey) {
     try {
       const res = await fetch(`${base.replace(/\/$/, '')}/models`, { headers: { authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(2000) });
@@ -151,9 +155,17 @@ export default async function SplashPlugin(input, rawOptions = {}) {
             if (service) return service.request(path, init);
             const body = JSON.parse(typeof init.body === 'string' ? init.body : new TextDecoder().decode(init.body));
             // Rescan only when a process has to start, so its arguments come from the current install.
-            if (!catalog.has(body.model) || !runner.isRunning(body.model)) await refresh();
-            const model = catalog.get(body.model);
+            let model = findModel(body.model);
+            if (!model || !runner.isRunning(model.id)) {
+              await refresh();
+              model = findModel(body.model);
+            }
             if (!model) return Response.json({ error: { message: `Splash model is not installed: ${body.model}`, type: 'invalid_request_error' } }, { status: 404 });
+            if (model.id !== body.model) {
+              const headers = new Headers(init.headers);
+              headers.delete('content-length');
+              init = { ...init, headers, body: JSON.stringify({ ...body, model: model.id }) };
+            }
             return runner.request(model, path, init);
           },
         };

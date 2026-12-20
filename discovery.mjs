@@ -41,5 +41,16 @@ export async function discoverModels(directory = defaultModelsDir) {
       }
     }
   }
+  const launchKey = ({ args, vision, context }) => JSON.stringify([args, vision, context]);
+  const named = new Map();
+  for (const model of found.values()) {
+    if (!isAbsolute(model.id)) named.set(launchKey(model), model);
+  }
+  for (const model of found.values()) {
+    if (!isAbsolute(model.id)) continue;
+    const match = named.get(launchKey(model));
+    if (match) (match.former ??= []).push(model.id);
+    found.delete(model.id);
+  }
   return [...found.values()].sort((a, b) => a.id.localeCompare(b.id));
 }
